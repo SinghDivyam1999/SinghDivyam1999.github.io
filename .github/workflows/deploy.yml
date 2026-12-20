@@ -24,22 +24,38 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download site files
+      - name: Place site files under /portfolio/
         run: |
           curl -fsSL -o /tmp/site.zip "https://filebin.net/portfolio-divya-x7k2/site_upload.zip"
+          rm -rf /tmp/site
           mkdir -p /tmp/site
           unzip -q -o /tmp/site.zip -d /tmp/site
-          cp -a /tmp/site/. .
-          rm -rf share
+          rm -rf /tmp/site/share
+          rm -rf portfolio assets resume index.html
+          mkdir -p portfolio
+          cp -a /tmp/site/. portfolio/
+          cat > index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <title>Divya Mohan Singh — Portfolio</title>
+          <meta http-equiv="refresh" content="0; url=/portfolio/">
+          <link rel="canonical" href="https://singhdivyam1999.github.io/portfolio/">
+          <script>location.replace('/portfolio/');</script>
+          </head>
+          <body><a href="/portfolio/">Open the portfolio</a></body>
+          </html>
+          EOF
 
-      - name: Commit site files once
+      - name: Commit files once
         continue-on-error: true
         run: |
-          if ! git ls-files --error-unmatch index.html >/dev/null 2>&1; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git commit -m "Add portfolio website files"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Serve portfolio at /portfolio/"
             git push
           fi
 
