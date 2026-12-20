@@ -3,6 +3,8 @@ name: Deploy portfolio to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '.github/resume.b64'
   workflow_dispatch:
 
 permissions:
@@ -48,14 +50,30 @@ jobs:
           </html>
           EOF
 
-      - name: Commit files once
+      - name: Install the latest resume
+        run: |
+          if [ -f .github/resume.b64 ]; then
+            base64 -d .github/resume.b64 > portfolio/resume/Divya_Mohan_Singh_Resume.pdf
+            rm -f portfolio/resume/resume-source.html
+            python3 - <<'PY'
+          import re
+          b64 = open('.github/resume.b64').read().strip()
+          p = 'portfolio/index.html'
+          s = open(p, encoding='utf-8').read()
+          s2 = re.sub(r"(const RESUME_B64 = ')[A-Za-z0-9+/=]+(';)", lambda m: m.group(1) + b64 + m.group(2), s)
+          open(p, 'w', encoding='utf-8').write(s2)
+          print('embedded resume bytes:', len(b64))
+          PY
+          fi
+
+      - name: Commit files
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Serve portfolio at /portfolio/"
+            git commit -m "Update deployed portfolio files"
             git push
           fi
 
