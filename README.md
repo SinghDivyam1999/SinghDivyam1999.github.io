@@ -6,20 +6,20 @@ Single-page portfolio for a Java / Spring Boot backend engineer. One self-contai
 
 ## Structure
 
-    portfolio/index.html                        the entire site (markup, CSS, JS and resume embedded)
-    portfolio/assets/divya-mohan-singh.webp     portrait
-    portfolio/assets/favicon.png                tab icon
-    portfolio/assets/nav-avatar.webp            header avatar
-    portfolio/resume/Divya_Mohan_Singh_Resume.pdf   resume opened by the Resume button
-    index.html                                  redirects to /portfolio/
-    .github/workflows/deploy.yml                downloads the site zip, installs the resume, deploys to GitHub Pages
-    .github/resume.b64                          current resume PDF (base64) embedded by the workflow
+    portfolio/index.html                          the whole site (markup, CSS, JS, images and resume embedded)
+    portfolio/assets/divya-mohan-singh.webp       portrait
+    portfolio/assets/favicon.png                  tab icon
+    portfolio/assets/nav-avatar.webp              header avatar
+    portfolio/resume/Divya_Mohan_Singh_Resume.pdf the resume opened by the Resume button
+    index.html                                    redirects to /portfolio/
+    .github/workflows/deploy.yml                  publishes the repo to GitHub Pages on every push to main
 
-## Update the resume
+## How to update
 
-Replace `.github/resume.b64` with the base64 of the new one-page PDF (`base64 -w0 resume.pdf > .github/resume.b64`), then push any change to `main` (or edit this README). The workflow re-embeds the PDF and redeploys the site.
+- **Change the website:** edit `portfolio/index.html` and push to `main` (or edit it on GitHub and commit). GitHub Actions publishes the site in about 1 minute. You do not start it by hand.
+- **Change the resume:** replace `portfolio/resume/Divya_Mohan_Singh_Resume.pdf` with the new one-page PDF and push. The workflow embeds the new PDF into the page again and redeploys.
 
 ## Notes
 
-- The PDF, portrait, tab icon and header avatar are base64-embedded inside `index.html`, so the file works when shared alone.
-- Hosting is GitHub Pages, published by the workflow in `.github/workflows/deploy.yml`.
+- Do not edit the root `index.html`; it only redirects to `/portfolio/`.
+- The PDF, portrait, tab icon and header avatar are base64-embedded inside `portfolio/index.html`, so the page also works when shared as one file.
